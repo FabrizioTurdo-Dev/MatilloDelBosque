@@ -1,0 +1,11 @@
+# Material de trabajo interno: no se publica (el repo es público por GitHub Pages)
+/img/
+/media-web/
+/relevamiento/
+/propuesta-cliente/
+/.claude/
+
+# Sistema
+.DS_Store
+Thumbs.db
+desktop.ini
