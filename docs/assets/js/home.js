@@ -215,7 +215,9 @@
   if (tagsBox) {
     tagsBox.innerHTML = REVIEWS.map((r) => `<figure class="tag"><span class="who">${r.a}</span>
       <span class="stars" aria-label="${r.s} estrellas">${'★'.repeat(r.s)}${'<span style="opacity:.25">★</span>'.repeat(5 - r.s)}</span>
-      <blockquote>“${r.q}”</blockquote><figcaption><span>Google · ${r.f}</span></figcaption></figure>`).join('');
+      <blockquote>“${r.q}”</blockquote><figcaption><span>Google · ${r.f}</span>
+      <a class="tag-link" href="${window.reviewsLink(r.f === 'Colectora' ? 'colectora' : 'benavidez')}" target="_blank" rel="noopener" aria-label="Ver la opinión de ${r.a} y todas las de ${r.f} en Google">Ver en Google
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a></figcaption></figure>`).join('');
     const tags = $$('.tag', tagsBox).map((el, i) => ({ el, a: (Math.random() - 0.5) * 6, v: 0, ph: i * 1.3 }));
     // hilo
     const twine = $('[data-twine]');
@@ -233,7 +235,14 @@
       if (Math.abs(dx) > 4) { drag.moved = true; tagsBox.classList.add('dragging'); }
       tagsBox.scrollLeft = drag.sl - dx;
     });
-    window.addEventListener('pointerup', () => { if (drag) { tagsBox.classList.remove('dragging'); drag = null; } });
+    let justDragged = false;
+    window.addEventListener('pointerup', () => {
+      if (!drag) return;
+      justDragged = drag.moved; setTimeout(() => { justDragged = false; }, 0);
+      tagsBox.classList.remove('dragging'); drag = null;
+    });
+    // si se soltó después de arrastrar, no abrir Google
+    tagsBox.addEventListener('click', (e) => { if (justDragged && e.target.closest('a')) e.preventDefault(); }, true);
     tagsBox.addEventListener('scroll', () => {
       const d = tagsBox.scrollLeft - lastSL; lastSL = tagsBox.scrollLeft;
       tags.forEach((tg) => { tg.v -= d * 0.035; });
@@ -265,7 +274,7 @@
     const marks = $$('li', timeline).map((li) => +li.dataset.y);
     // anchos de anillo: años buenos más anchos
     const widths = years.map((y) => 5 + rand() * 4 + (marks.includes(y) ? 2 : 0));
-    const total = widths.reduce((a, b) => a + b, 0), R0 = 14, RMAX = 182;
+    const total = widths.reduce((a, b) => a + b, 0), R0 = 8, RMAX = 182;
     const k = (RMAX - R0) / total;
     let r = R0;
     const ph = [rand() * 6, rand() * 6, rand() * 6, rand() * 6];
@@ -291,7 +300,8 @@
     // grietas
     svg += `<path d="M214 205 L262 176 L300 170 L344 140" fill="none" stroke="#9a7350" stroke-width="1.4" stroke-linecap="round" opacity=".55"/>`;
     svg += `<path d="M206 216 L178 262 L170 300" fill="none" stroke="#9a7350" stroke-width="1.2" stroke-linecap="round" opacity=".45"/>`;
-    svg += `<circle cx="210" cy="210" r="58" fill="#f3e4c8" opacity=".94"/>`;
+    // médula: un puntito oscuro en el centro, como en un tronco real (los anillos quedan a la vista)
+    svg += `<circle cx="210" cy="210" r="4" fill="#9a7350" opacity=".7"/>`;
     svg += `<text class="center-num" x="210" y="222" text-anchor="middle" data-ring-year>25</text><text class="center-sub" x="210" y="244" text-anchor="middle" data-ring-sub>años</text></svg>`;
     ringsBox.innerHTML = svg;
     const paths = $$('.ring-path', ringsBox);

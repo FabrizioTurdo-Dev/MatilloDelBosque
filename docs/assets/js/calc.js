@@ -83,14 +83,98 @@
       const tl = $s('lbl-l'), tw = $s('lbl-w'), th = $s('lbl-h');
       tl.setAttribute('x', ml[0] + 14); tl.setAttribute('y', ml[1] + 22); tl.textContent = fmt(num(L.value), 1) + ' m';
       tw.setAttribute('x', mw[0] - 18); tw.setAttribute('y', mw[1] + 22); tw.textContent = fmt(num(W.value), 1) + ' m';
-      th.setAttribute('x', mh[0] - 8); th.setAttribute('y', mh[1] + 4); th.textContent = fmt(num(H.value), 0) + ' cm';
+      th.setAttribute('x', mh[0] - 8); th.setAttribute('y', mh[1] - 8); th.textContent = fmt(num(H.value), 0) + ' cm';
     }
+    /* --- lombrices que trabajan la tierra del cantero (se ven también en el celular) --- */
+    const wormG = document.createElementNS(NS, 'g');
+    svg.insertBefore(wormG, $s('sprout'));
+    const mk = (tag, attrs) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); wormG.appendChild(e); return e; };
+    const worms = [0, 1].map((i) => ({
+      x: 0, y: 0, a: Math.random() * 6.28, ph: Math.random() * 10, pts: null, on: true,
+      hole: mk('ellipse', { rx: 4.5, ry: 2.4, fill: '#120a05', opacity: 0.85 }),
+      body: mk('path', { fill: 'none', stroke: '#c98b7a', 'stroke-width': 5.2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }),
+      shine: mk('path', { fill: 'none', stroke: '#ecbcab', 'stroke-width': 1.2, 'stroke-linecap': 'round', opacity: 0.8, transform: 'translate(-.6 -1)' }),
+      band: mk('circle', { r: 2.7, fill: '#a9675a' })
+    }));
+    let wormKey = '';
+    function placeWorms() {
+      const { L: l, W: w, s } = geom;
+      const area = l * w * s * s; // superficie visible en px²
+      const n = area < 2600 ? 0 : area < 8000 ? 1 : 2;
+      worms.forEach((wm, i) => {
+        wm.on = i < n;
+        wm.x = l * (i ? 0.7 : 0.3); wm.y = w * (i ? 0.35 : 0.65);
+        // nace estirada detrás de la cabeza, no hecha un ovillo
+        const seg = 5 / s;
+        wm.pts = Array.from({ length: 10 }, (_, j) => ({
+          x: Math.min(l, Math.max(0, wm.x - Math.cos(wm.a) * seg * j)),
+          y: Math.min(w, Math.max(0, wm.y - Math.sin(wm.a) * seg * j + Math.sin(j * 0.9) * seg * 0.4))
+        }));
+        wm.hx = wm.x; wm.hy = wm.y; // el agujero por donde salió
+      });
+    }
+    function drawWorms(t) {
+      if (!geom || fill < 0.97) { wormG.style.display = 'none'; return; }
+      wormG.style.display = '';
+      const key = [geom.L, geom.W, geom.s].join('|');
+      if (key !== wormKey) { wormKey = key; placeWorms(); }
+      const { L: l, W: w, s } = geom, hf = geom.hv * fill, m = 9 / s;
+      // cursor o dedo en coordenadas del dibujo
+      let ptr = null;
+      const I = window.Flora && window.Flora.Input;
+      if (I && I.active) {
+        const r = svg.getBoundingClientRect();
+        ptr = { x: (I.x - r.left) * (300 / r.width), y: (I.y - r.top) * (280 / r.height) };
+      }
+      worms.forEach((wm) => {
+        [wm.hole, wm.body, wm.shine, wm.band].forEach((e) => { e.style.display = wm.on ? '' : 'none'; });
+        if (!wm.on) return;
+        const pulse = REDUCE ? 0 : Math.max(0, Math.sin(t * 3.4 + wm.ph));
+        let speed = REDUCE ? 0 : ((0.12 + pulse) * 0.5) / s;
+        wm.a += Math.sin(t * 0.6 + wm.ph) * 0.022 + Math.sin(t * 1.9 + wm.ph * 2) * 0.012;
+        const turnTo = (ang, k) => { let d = ang - wm.a; d = Math.atan2(Math.sin(d), Math.cos(d)); wm.a += d * k; };
+        if (ptr) {
+          const hp = P3(wm.x, wm.y, hf), dX = hp[0] - ptr.x, dY = hp[1] - ptr.y;
+          if (Math.hypot(dX, dY) < 55) {
+            // del plano de la pantalla al plano del cantero
+            turnTo(Math.atan2((dY / 0.5 - dX / 0.866) / 2, (dX / 0.866 + dY / 0.5) / 2), 0.2);
+            speed *= 3;
+          }
+        }
+        if (wm.x < m || wm.x > l - m || wm.y < m || wm.y > w - m) turnTo(Math.atan2(w / 2 - wm.y, l / 2 - wm.x), 0.12);
+        wm.x = Math.min(l - m * 0.5, Math.max(m * 0.5, wm.x + Math.cos(wm.a) * speed));
+        wm.y = Math.min(w - m * 0.5, Math.max(m * 0.5, wm.y + Math.sin(wm.a) * speed));
+        const seg = (5 / s) * (1 - 0.22 * pulse);
+        wm.pts[0].x = wm.x; wm.pts[0].y = wm.y;
+        for (let j = 1; j < wm.pts.length; j++) {
+          const p = wm.pts[j], q = wm.pts[j - 1], ang = Math.atan2(p.y - q.y, p.x - q.x);
+          if (Math.hypot(p.x - q.x, p.y - q.y) > seg) { p.x = q.x + Math.cos(ang) * seg; p.y = q.y + Math.sin(ang) * seg; }
+        }
+        const P = wm.pts.map((p) => P3(p.x, p.y, hf));
+        let d = 'M' + P[0][0].toFixed(1) + ' ' + P[0][1].toFixed(1);
+        for (let j = 1; j < P.length - 1; j++) d += 'Q' + P[j][0].toFixed(1) + ' ' + P[j][1].toFixed(1) + ' ' + ((P[j][0] + P[j + 1][0]) / 2).toFixed(1) + ' ' + ((P[j][1] + P[j + 1][1]) / 2).toFixed(1);
+        wm.body.setAttribute('d', d); wm.shine.setAttribute('d', d);
+        wm.band.setAttribute('cx', P[3][0].toFixed(1)); wm.band.setAttribute('cy', P[3][1].toFixed(1));
+        const h = P3(wm.hx, wm.hy, hf);
+        wm.hole.setAttribute('cx', h[0].toFixed(1)); wm.hole.setAttribute('cy', h[1].toFixed(1));
+      });
+    }
+    let wormRaf = 0, wormVisible = false;
+    function wormLoop(now) { drawWorms(now / 1000); if (wormVisible && !REDUCE) wormRaf = requestAnimationFrame(wormLoop); }
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver((es) => {
+        wormVisible = es[0].isIntersecting;
+        cancelAnimationFrame(wormRaf);
+        if (wormVisible) wormRaf = requestAnimationFrame(wormLoop);
+      }).observe(svg);
+    }
+
     function animate(now) {
       const d = REDUCE ? 1 : Math.min(1, (now - animStart) / 1100);
       const e = 1 - Math.pow(1 - d, 3);
       fill = from + (1 - from) * e;
       draw();
-      if (d < 1) raf = requestAnimationFrame(animate);
+      if (d < 1) raf = requestAnimationFrame(animate); else drawWorms(now / 1000);
     }
 
     let lastKey = '';

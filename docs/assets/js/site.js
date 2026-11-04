@@ -11,14 +11,16 @@
   /* ---------- datos del negocio (cambiar acá si cambian) ---------- */
   const SITE = {
     branches: {
-      benavidez: { name: 'Casa central · Av. Benavídez', phone: '5491123486539', label: '11 2348-6539', lat: -34.40651, lng: -58.68793 },
-      colectora: { name: 'Sucursal Colectora', phone: '5491128806726', label: '11 2880-6726', lat: -34.41905, lng: -58.72016 }
+      benavidez: { name: 'Casa central · Av. Benavídez', phone: '5491123486539', label: '11 2348-6539', lat: -34.40651, lng: -58.68793, placeId: 'ChIJNePz3HShvJURcOIPlPYsFgc' },
+      colectora: { name: 'Sucursal Colectora', phone: '5491128806726', label: '11 2880-6726', lat: -34.41905, lng: -58.72016, placeId: 'ChIJU1WE_euhvJURlAOJcK2ag8c' }
     },
     hours: { days: [1, 2, 3, 4, 5, 6], open: 8, close: 17 } // lunes a sábado de 8 a 17 h
   };
   window.SITE = SITE;
   const waLink = (phone, text) => 'https://wa.me/' + phone + (text ? '?text=' + encodeURIComponent(text) : '');
   window.waLink = waLink;
+  /* opiniones reales de cada sucursal en Google */
+  window.reviewsLink = (branch) => 'https://search.google.com/local/reviews?placeid=' + SITE.branches[branch].placeId;
 
   /* ---------- hora de Argentina ---------- */
   function arNow() {
@@ -113,26 +115,37 @@
   }), { rootMargin: '0px 0px -8% 0px' }) : null;
   $$('.sprout-words, .rise').forEach((n) => { if (reveal) reveal.observe(n); else n.classList.add('in'); });
 
-  /* ---------- selector de sucursal para WhatsApp ---------- */
-  const sheet = $('#wa-sheet');
-  let lastFocus = null;
-  function openWA(text) {
-    if (!sheet) { window.open(waLink(SITE.branches.benavidez.phone, text), '_blank', 'noopener'); return; }
-    $$('[data-branch]', sheet).forEach((a) => { a.href = waLink(SITE.branches[a.dataset.branch].phone, text); });
-    lastFocus = document.activeElement;
-    sheet.classList.add('open'); sheet.setAttribute('aria-hidden', 'false');
-    setTimeout(() => { const f = $('[data-branch]', sheet); if (f) f.focus(); }, 60);
+  /* ---------- hojas que suben desde abajo: WhatsApp y opiniones de Google ---------- */
+  let lastFocus = null, openSheetEl = null;
+  function openSheet(el) {
+    lastFocus = document.activeElement; openSheetEl = el;
+    el.classList.add('open'); el.setAttribute('aria-hidden', 'false');
+    setTimeout(() => { const f = $('a, button', el); if (f) f.focus(); }, 60);
   }
-  function closeWA() { if (!sheet) return; sheet.classList.remove('open'); sheet.setAttribute('aria-hidden', 'true'); if (lastFocus) lastFocus.focus(); }
+  function closeSheet() {
+    if (!openSheetEl) return;
+    openSheetEl.classList.remove('open'); openSheetEl.setAttribute('aria-hidden', 'true'); openSheetEl = null;
+    if (lastFocus) lastFocus.focus();
+  }
+  $$('.sheet').forEach((el) => el.addEventListener('click', (e) => {
+    if (e.target === el || e.target.closest('.sheet-close')) closeSheet();
+    else if (e.target.closest('a')) setTimeout(closeSheet, 300);
+  }));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeSheet(); });
+
+  const waSheet = $('#wa-sheet'), revSheet = $('#rev-sheet');
+  function openWA(text) {
+    if (!waSheet) { window.open(waLink(SITE.branches.benavidez.phone, text), '_blank', 'noopener'); return; }
+    $$('[data-branch]', waSheet).forEach((a) => { a.href = waLink(SITE.branches[a.dataset.branch].phone, text); });
+    openSheet(waSheet);
+  }
   window.openWA = openWA;
   document.addEventListener('click', (e) => {
     const t = e.target.closest('[data-wa]');
-    if (t) { e.preventDefault(); openWA(t.dataset.waText || 'Hola, les escribo desde la web.'); }
+    if (t) { e.preventDefault(); openWA(t.dataset.waText || 'Hola, les escribo desde la web.'); return; }
+    const r = e.target.closest('[data-reviews]');
+    if (r) { e.preventDefault(); if (revSheet) openSheet(revSheet); else window.open(window.reviewsLink('benavidez'), '_blank', 'noopener'); }
   });
-  if (sheet) {
-    sheet.addEventListener('click', (e) => { if (e.target === sheet || e.target.closest('.sheet-close')) closeWA(); if (e.target.closest('[data-branch]')) setTimeout(closeWA, 300); });
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && sheet.classList.contains('open')) closeWA(); });
-  }
 
   /* ---------- mapas: se cargan al tocar (no pesan al abrir la página) ---------- */
   $$('.map-load').forEach((b) => b.addEventListener('click', () => {
