@@ -19,10 +19,9 @@
       spots.forEach((fx, i) => {
         const x = fx * w;
         const k = i % 4;
-        if (k === 0) out.push(R.fern(rand, x, g, { height: 150, dir: -1 }));
-        else if (k === 1) out.push(R.flower(rand, x, g, { height: 100, color: '#f2d36b', center: '#b7791f' }));
-        else if (k === 2) out.push(R.leafy(rand, x, g, { height: 160, shape: 'round', leaves: 7 }));
-        else out.push(R.salvia(rand, x, g, { height: 120 }));
+        if (k === 0 || k === 3) out.push(...R.fernClump(rand, x, g + 4, { height: k ? 120 : 160, fronds: k ? 5 : 6 }));
+        else if (k === 1) out.push(R.fern(rand, x, g, { height: 110, dir: -1 }));
+        else out.push(R.leafy(rand, x, g, { height: 160, shape: 'round', leaves: 7 }));
       });
       return out;
     }, { seed: 16 });
@@ -34,12 +33,13 @@
 
   /* tarjetas */
   cat.innerHTML = T.map((t) => {
-    const bar = t.mix
+    // la barra de composición solo tiene sentido con dos o más materiales (con uno solo, la foto ya lo muestra)
+    const bar = t.mix && t.mix.length > 1
       ? `<div class="mixbar" aria-hidden="true">${t.mix.map((m, i) => `<i style="width:${m.p}%;background:${m.c};animation-delay:${i * 0.12}s"></i>`).join('')}</div>
          <div class="mixlegend">${t.mix.map((m) => `<span style="--c:${m.c}">${m.n}${t.mix.length > 1 ? ' ' + m.p + '%' : ''}</span>`).join('')}</div>`
-      : `<div class="mixlegend">${t.parts.map((p) => `<span style="--c:#8a6a4f">${p}</span>`).join('')}</div>`;
+      : t.parts ? `<div class="mixlegend">${t.parts.map((p) => `<span style="--c:#8a6a4f">${p}</span>`).join('')}</div>` : '';
     return `<article class="sku" id="${t.id}" data-tags="${t.tags.join(' ')}">
-      <div class="grain" style="--g1:${t.g[0]};--g2:${t.g[1]};--g3:${t.g[2]};--g4:${t.g[3] || 'transparent'}">${t.star ? '<span class="pill">El más pedido</span>' : ''}</div>
+      <div class="grain photo" style="--g1:${t.g[0]};--g2:${t.g[1]};--g3:${t.g[2]};--g4:${t.g[3] || 'transparent'}">${window.tierraFoto(t, '(max-width: 700px) 92vw, 400px')}${t.star ? '<span class="pill">El más pedido</span>' : ''}</div>
       <div class="sku-body">
         <h3>${t.name}</h3>
         <p>${t.desc}</p>

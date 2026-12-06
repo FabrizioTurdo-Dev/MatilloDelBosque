@@ -92,7 +92,9 @@
     leaflet: 'M0 0C.24-.28.2-.76 0-1C-.2-.76-.24-.28 0 0Z',
     tube: 'M0 0C.26-.1.3-.7.12-1C.04-1.08-.04-1.08-.12-1C-.3-.7-.26-.1 0 0Z',
     bud: 'M0 0C.5-.15.5-.85 0-1C-.5-.85-.5-.15 0 0Z',
-    petal: 'M0 0C.42-.2.46-.8 0-1C-.46-.8-.42-.2 0 0Z'
+    petal: 'M0 0C.42-.2.46-.8 0-1C-.46-.8-.42-.2 0 0Z',
+    // pinna de helecho como la del logo: larga, fina, en punta y apenas curvada hacia la punta de la fronda
+    pinna: 'M0 0C.15-.12.16-.6-.11-1C-.08-.62-.12-.22 0 0Z'
   };
 
   /* ---------- planta ---------- */
@@ -199,9 +201,10 @@
         const sa = p0.a + (p1.a - p0.a) * fr;
         const pop = REDUCE ? 1 : clamp((g * N - fi) / (lf.popLen || 2.4), 0, 1);
         if (pop <= 0) { lg.setAttribute('transform', 'scale(0)'); continue; }
-        const sc = lf.size * easeBack(pop);
+        const sc = Math.round(lf.size * easeBack(pop) * 100) / 100;
         const ang = sa + lf.side * (lf.spread == null ? 0.95 : lf.spread) + lf.side * flutter * (lf.limp || 1) + (lf.droop || 0) * lf.side * (1 - pop);
-        lg.setAttribute('transform', 'translate(' + r1(lx2) + ' ' + r1(ly2) + ') rotate(' + r1(ang * 57.2958) + ') scale(' + (Math.round(sc * 100) / 100) + ')');
+        const sx = lf.mirror && lf.side < 0 ? -sc : sc; // las pinnas de un lado se espejan para curvarse hacia la punta
+        lg.setAttribute('transform', 'translate(' + r1(lx2) + ' ' + r1(ly2) + ') rotate(' + r1(ang * 57.2958) + ') scale(' + sx + ' ' + sc + ')');
       }
       if (this.flowerEl) {
         const f = this.flower;
@@ -257,6 +260,7 @@
 
   /* ---------- recetas de plantas ---------- */
   const GREENS = ['#2d7849', '#3f8f5a', '#1f5a35', '#5b9e63', '#6aa56f', '#245f3a', '#4f8a4a'];
+  const FERNS = ['#3c9c48', '#48a854', '#36903f', '#4ea253']; // verdes tomados del logo
   const pick = (rand, arr) => arr[Math.floor(rand() * arr.length)];
   const Recipes = {
     blade(rand, x, y, o = {}) {
@@ -281,20 +285,55 @@
         dur: 1.8 + rand() * 0.8, leaves, reach: 100, front: o.front
       };
     },
+    /* fronda de helecho al estilo del logo: raquis fino y pinnas largas, finas y en punta,
+       más largas en el primer tercio y achicándose hacia la punta. Nace enrollada (báculo) y se despliega. */
     fern(rand, x, y, o = {}) {
-      const segs = 16, leaves = [], col = o.color || pick(rand, ['#2d7849', '#3f8f5a', '#4f8a4a']);
+      const segs = 16, leaves = [], col = o.color || pick(rand, FERNS);
       const h = o.height || 120 + rand() * 80;
-      for (let i = 1; i < segs; i++) {
-        const at = i / segs, sz = (h * 0.2) * Math.sin(Math.PI * Math.min(1, at * 1.05)) * (1 - at * 0.35) + 3;
-        leaves.push({ at, side: -1, size: sz, shape: 'leaflet', color: col, spread: 1.25, popLen: 3 });
-        leaves.push({ at, side: 1, size: sz, shape: 'leaflet', color: shade(col, 10), spread: 1.25, popLen: 3 });
+      const n = o.pinnae || Math.round(clamp(h / 9, 9, 20)), step = 0.86 / n;
+      const len = h * (o.pinnaLen || 0.22), light = shade(col, o.light == null ? 12 : o.light);
+      for (let i = 0; i < n; i++) {
+        for (let sd = -1; sd <= 1; sd += 2) {
+          const at = 0.1 + i * step + (sd > 0 ? step * 0.45 : 0); // alternadas, como en el logo
+          const prof = Math.pow(Math.sin(Math.PI * (0.14 + at * 0.86)), 0.85) * (1 - at * 0.42);
+          leaves.push({
+            at, side: sd, size: len * prof * (0.92 + rand() * 0.16) + 2.5, shape: 'pinna', mirror: true,
+            color: sd > 0 ? light : col, spread: 1.32 - at * 0.5, popLen: 2.6, limp: 0.7
+          });
+        }
       }
+      leaves.push({ at: 1, side: 0, spread: 0, size: len * 0.22 + 2, shape: 'pinna', color: col });
       const dir = o.dir || (rand() > 0.5 ? 1 : -1);
       return {
-        kind: 'stem', x, y, segs, height: h, width: 2.6, lean: (o.lean == null ? 0.35 : o.lean) * dir, curl: 0.9 * dir, curlPow: 2,
-        uncurl: 7 * dir, color: shade(col, -12), flex: 0.95, stiff: 0.055, delay: (o.delay || 0) + rand() * 0.5, dur: 2.6 + rand() * 0.8,
+        kind: 'stem', x, y, segs, height: h, width: o.width || clamp(h / 70, 1.4, 3), taper: 0.85,
+        lean: (o.lean == null ? 0.35 : o.lean) * dir, curl: (o.curl == null ? 0.9 : o.curl) * dir, curlPow: 2,
+        uncurl: 7 * dir, color: shade(col, -16), flex: o.flex || 0.95, stiff: 0.055, delay: (o.delay || 0) + rand() * 0.5, dur: 2.6 + rand() * 0.8,
         leaves, reach: 110, front: o.front
       };
+    },
+    /* mata de helecho: varias frondas que salen de un mismo pie y se abren en abanico, como el logo.
+       Las de afuera se arquean hacia abajo; las del centro van más altas y derechas. */
+    fernClump(rand, x, y, o = {}) {
+      const n = o.fronds || 7, H = o.height || 180, fan = o.fan || 1.15, tilt = o.tilt || 0;
+      const base = o.color || pick(rand, FERNS), out = [];
+      // de afuera hacia adentro: las exteriores quedan detrás
+      const order = [];
+      for (let i = 0; i < n; i++) order.push(i);
+      order.sort((a, b) => Math.abs(b - (n - 1) / 2) - Math.abs(a - (n - 1) / 2));
+      order.forEach((i, k) => {
+        const u = n === 1 ? 0.5 : i / (n - 1), off = (u - 0.5) * 2; // -1 … 1
+        const ang = off * fan + tilt + (rand() - 0.5) * 0.14;
+        const dir = Math.abs(ang) < 0.08 ? (rand() > 0.5 ? 1 : -1) : Math.sign(ang);
+        const outer = Math.abs(off);
+        const fh = H * (1 - outer * outer * 0.38) * (0.9 + rand() * 0.18);
+        out.push(Recipes.fern(rand, x + off * (o.foot || 6), y, {
+          height: fh, dir, lean: Math.abs(ang), curl: 0.25 + outer * 0.55 + rand() * 0.1,
+          color: shade(base, Math.round((k / Math.max(1, n - 1)) * 22 - 14)), // atrás más oscuras, adelante más claras
+          pinnaLen: (o.pinnaLen || 0.24) * (1 - outer * 0.12), delay: (o.delay || 0) + outer * 0.35,
+          front: o.front, flex: 0.85 + outer * 0.2
+        }));
+      });
+      return out;
     },
     flower(rand, x, y, o = {}) {
       const h = o.height || 90 + rand() * 90;

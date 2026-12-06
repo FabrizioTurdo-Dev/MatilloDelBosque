@@ -8,8 +8,8 @@
   const form = $('[data-quote]'); if (!form) return;
 
   const JOBS = {
-    casa: ['Diseño de jardín', 'Césped en panes', 'Plantación y trasplantes', 'Riego y drenajes', 'Poda', 'Huerta', 'Mantenimiento', 'Otro'],
-    empresa: ['Mantenimiento de áreas comunes', 'Corte de césped', 'Zanjeos y canales', 'Forestación', 'Parquización de lotes', 'Riego', 'Poda', 'Otro']
+    casa: ['Diseño de jardín', 'Césped en panes', 'Plantación y trasplantes', 'Riego y drenajes', 'Poda', 'Huerta', 'Otro'],
+    empresa: ['Parquización de lotes', 'Áreas comunes', 'Forestación', 'Zanjeos y canales', 'Riego', 'Poda', 'Otro']
   };
   const state = { para: '', trabajo: [], lugar: '', tamano: '', cuando: '', nombre: '', nota: '' };
   const REQUIRED = ['para', 'trabajo', 'lugar', 'tamano', 'cuando', 'nombre'];

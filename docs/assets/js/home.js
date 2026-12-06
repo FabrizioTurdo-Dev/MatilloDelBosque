@@ -14,52 +14,37 @@
     new F.Garden(heroGarden, (w, h, rand) => {
       const out = [], mobile = w < 700, ground = h - 12;
       const at = (fx) => fx * w + (rand() - 0.5) * 14;
-      // pasto que crece de izquierda a derecha como una ola
-      const n = Math.round(w / (mobile ? 9 : 7.5));
+      const clump = (fx, o) => out.push(...R.fernClump(rand, at(fx), ground + 4, o));
+      // sotobosque: frondas bajas sueltas que tapan el borde de la tierra, como el pasto de antes
+      const n = Math.round(w / (mobile ? 46 : 40));
       for (let i = 0; i < n; i++) {
-        const x = (i / n) * w + (rand() - 0.5) * 8;
-        out.push(R.blade(rand, x, ground + 6, { min: 16, max: mobile ? 58 : 78, delay: 0.15 + (x / w) * 0.7, front: rand() > 0.62 }));
+        const x = ((i + 0.5) / n) * w + (rand() - 0.5) * 18;
+        out.push(R.fern(rand, x, ground + 8, {
+          height: (mobile ? 34 : 40) + rand() * (mobile ? 30 : 42), lean: 0.25 + rand() * 0.6, curl: 0.5,
+          pinnae: 8, delay: 0.1 + (x / w) * 0.7, front: rand() > 0.55
+        }));
       }
       if (mobile) {
-        out.push(R.fern(rand, at(0.04), ground, { height: 150, dir: 1 }));
-        out.push(R.leafy(rand, at(0.12), ground, { height: 120, shape: 'round', leaves: 6 }));
-        out.push(R.salvia(rand, at(0.22), ground, { height: 110 }));
-        out.push(R.flower(rand, at(0.32), ground, { height: 80, color: '#f2efe6' }));
-        out.push(R.lavender(rand, at(0.45), ground, { height: 70 }));
-        out.push(R.lavender(rand, at(0.5), ground, { height: 80 }));
-        out.push(R.flower(rand, at(0.6), ground, { height: 95, color: '#f0a6b8', color2: '#e88aa2' }));
-        out.push(R.salvia(rand, at(0.72), ground, { height: 120 }));
-        out.push(R.leafy(rand, at(0.84), ground, { height: 150, leaves: 7 }));
-        out.push(R.fern(rand, at(0.95), ground, { height: 170, dir: -1 }));
-        out.push(R.flower(rand, at(0.9), ground, { height: 70, color: '#f2d36b', center: '#b7791f', front: true }));
+        clump(0.05, { height: 160, fronds: 6, tilt: 0.25 });
+        clump(0.3, { height: 80, fronds: 5, fan: 1.25 });
+        clump(0.56, { height: 105, fronds: 5 });
+        clump(0.9, { height: 185, fronds: 7, tilt: -0.2 });
+        clump(0.74, { height: 70, fronds: 4, front: true, delay: 0.4 });
         return out;
       }
-      // izquierda: borde del texto, plantas bajas
-      out.push(R.fern(rand, at(0.012), ground, { height: 190, dir: -1, lean: 0.12 }));
-      out.push(R.leafy(rand, at(0.04), ground, { height: 170, shape: 'round', leaves: 7, leafSize: 24 }));
-      out.push(R.flower(rand, at(0.08), ground, { height: 100, color: '#f2efe6' }));
-      out.push(R.lavender(rand, at(0.12), ground, { height: 70 }));
-      out.push(R.lavender(rand, at(0.14), ground, { height: 82 }));
-      out.push(R.lavender(rand, at(0.16), ground, { height: 64 }));
-      out.push(R.flower(rand, at(0.24), ground, { height: 70, color: '#f2d36b', center: '#b7791f' }));
-      out.push(R.flower(rand, at(0.36), ground, { height: 60, color: '#f0a6b8', color2: '#e88aa2' }));
-      out.push(R.salvia(rand, at(0.44), ground, { height: 95 }));
-      // derecha: bajo la foto, el cantero más alto
-      out.push(R.fern(rand, at(0.53), ground, { height: 190, dir: -1 }));
-      out.push(R.leafy(rand, at(0.58), ground, { height: 230, leaves: 9, leafSize: 26 }));
-      out.push(R.salvia(rand, at(0.63), ground, { height: 160 }));
-      out.push(R.salvia(rand, at(0.655), ground, { height: 135 }));
-      out.push(R.flower(rand, at(0.69), ground, { height: 150, color: '#f2efe6', size: 13 }));
-      out.push(R.lavender(rand, at(0.72), ground, { height: 110 }));
-      out.push(R.lavender(rand, at(0.735), ground, { height: 125 }));
-      out.push(R.lavender(rand, at(0.75), ground, { height: 100 }));
-      out.push(R.flower(rand, at(0.79), ground, { height: 175, color: '#f0a6b8', color2: '#e88aa2', size: 14 }));
-      out.push(R.leafy(rand, at(0.84), ground, { height: 200, shape: 'round', leaves: 8, leafSize: 25 }));
-      out.push(R.flower(rand, at(0.88), ground, { height: 120, color: '#f2d36b', center: '#b7791f', size: 12 }));
-      out.push(R.fern(rand, at(0.93), ground, { height: 240, dir: -1, lean: 0.3 }));
-      out.push(R.salvia(rand, at(0.975), ground, { height: 150 }));
-      out.push(R.flower(rand, at(0.6), ground, { height: 80, color: '#f2efe6', front: true }));
-      out.push(R.flower(rand, at(0.86), ground, { height: 70, color: '#f0a6b8', front: true }));
+      // izquierda: borde del texto, matas bajas para no tapar los botones
+      clump(0.015, { height: 210, fronds: 7, tilt: 0.3 });
+      clump(0.13, { height: 110, fronds: 5, fan: 1.25 });
+      clump(0.27, { height: 78, fronds: 5, fan: 1.3 });
+      clump(0.41, { height: 95, fronds: 5 });
+      // derecha: bajo la foto, el helechal más alto
+      clump(0.56, { height: 200, fronds: 7 });
+      clump(0.71, { height: 260, fronds: 9, fan: 1.2 });
+      clump(0.86, { height: 215, fronds: 7 });
+      clump(0.985, { height: 190, fronds: 6, tilt: -0.35 });
+      clump(0.63, { height: 95, fronds: 5, front: true, delay: 0.5 });
+      clump(0.79, { height: 85, fronds: 5, front: true, delay: 0.6 });
+      clump(0.93, { height: 90, fronds: 5, front: true, delay: 0.7 });
       return out;
     }, { seed: 2001, wait: 0.25 });
   }
@@ -85,11 +70,11 @@
   /* ---------- tierras destacadas ---------- */
   const feat = $('[data-featured]');
   if (feat && window.TIERRAS) {
-    const ids = ['humus', 'fertilizada', 'abonada', 'pinocha'];
+    const ids = ['humus', 'compost', 'abonada', 'interiores'];
     feat.innerHTML = ids.map((id, i) => {
       const t = window.TIERRAS.find((x) => x.id === id);
       return `<a class="mix rise${t.star ? ' star' : ''}" style="--d:${i * 0.08}s" href="tierras.html#${t.id}">
-        <span class="grain" style="--g1:${t.g[0]};--g2:${t.g[1]};--g3:${t.g[2]};--g4:${t.g[3] || 'transparent'}"></span>
+        <span class="grain photo" style="--g1:${t.g[0]};--g2:${t.g[1]};--g3:${t.g[2]};--g4:${t.g[3] || 'transparent'}">${window.tierraFoto(t, '(max-width: 520px) 92vw, (max-width: 1000px) 46vw, 300px')}</span>
         ${t.star ? '<span class="pill">El más pedido</span>' : ''}
         <b>${t.name}</b><span>${t.use}</span></a>`;
     }).join('');
@@ -137,8 +122,7 @@
       xs.forEach((fx, i) => {
         const x = fx * w + (rand() - 0.5) * 10;
         if (i % 2 === 0) out.push(R.salvia(rand, x, g, { height: 100 + rand() * 50 }));
-        else if (i % 3 === 0) out.push(R.flower(rand, x, g, { height: 70 + rand() * 30, color: '#f2efe6' }));
-        else { out.push(R.lavender(rand, x - 6, g, { height: 70 })); out.push(R.lavender(rand, x + 6, g, { height: 85 })); }
+        else out.push(R.fern(rand, x, g + 4, { height: 60 + rand() * 30, pinnae: 9, curl: 0.5 }));
       });
       out.push(R.salvia(rand, 0.4 * w, g, { height: 130, color: '#a33b8f' }));
       return out;

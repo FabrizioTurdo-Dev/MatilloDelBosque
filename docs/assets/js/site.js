@@ -197,7 +197,7 @@
         out.push(R.fern(rand, w * 0.55, h, { height: h * 0.75, dir: -1, color: o.c1 }));
         out.push(R.leafy(rand, w * 0.78, h, { height: h * 0.9, leaves: 6, shape: 'round', leafSize: 20, leafColor: o.c2 }));
         out.push(R.leafy(rand, w * 0.68, h, { height: h * 0.55, leaves: 5, shape: 'lance', leafSize: 16, leafColor: o.c1 }));
-        out.push(R.flower(rand, w * 0.9, h, { height: h * 0.6, size: 9, color: o.flower || '#f2efe6' }));
+        out.push(R.fern(rand, w * 0.9, h, { height: h * 0.6, dir: -1, pinnae: 9, color: o.c1 }));
         for (let i = 0; i < 9; i++) out.push(R.blade(rand, w * (0.4 + i * 0.065), h + 2, { min: 12, max: 38, palette: o.blades, front: true }));
         return out;
       };
@@ -209,13 +209,13 @@
     const kind = n.dataset.fringe;
     const conf = kind === 'footer'
       ? { min: 10, max: 46, density: 8, palette: ['#2d7849', '#3f8f5a', '#245f3a', '#4f8a4a'] }
-      : { min: 16, max: 74, density: 6, flowers: true };
+      : { min: 16, max: 74, density: 6 };
     new F.Garden(n, Compose.fringe(conf), { seed: kind.length * 31 });
   });
   $$('[data-canopy]').forEach((n) => new F.Garden(n, Compose.canopy({ opacity: 0.8 }), { seed: 5 }));
   $$('[data-corner]').forEach((n, i) => {
     const dark = n.dataset.corner === 'dark';
-    new F.Garden(n, Compose.corner(dark ? { c1: '#5b9e63', c2: '#6aa56f', blades: ['#3f8f5a', '#5b9e63', '#6aa56f'], flower: '#f2d36b' } : {}), { seed: 40 + i });
+    new F.Garden(n, Compose.corner(dark ? { c1: '#5b9e63', c2: '#6aa56f', blades: ['#3f8f5a', '#5b9e63', '#6aa56f'] } : {}), { seed: 40 + i });
   });
   $$('[data-worms]').forEach((n) => new F.Worms(n, { count: parseInt(n.dataset.worms, 10) || 3 }));
 })();
