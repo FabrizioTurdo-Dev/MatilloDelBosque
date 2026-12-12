@@ -113,7 +113,24 @@
   const reveal = 'IntersectionObserver' in window ? new IntersectionObserver((es) => es.forEach((e) => {
     if (e.isIntersecting) { e.target.classList.add('in'); reveal.unobserve(e.target); }
   }), { rootMargin: '0px 0px -8% 0px' }) : null;
-  $$('.sprout-words, .rise').forEach((n) => { if (reveal) reveal.observe(n); else n.classList.add('in'); });
+  const startReveal = () => $$('.sprout-words, .rise').forEach((n) => { if (reveal) reveal.observe(n); else n.classList.add('in'); });
+  /* pantalla de carga con el logo: dura lo que la animación del logo y se muestra una vez por visita */
+  const pre = $('#preloader'), root = document.documentElement;
+  if (pre && root.classList.contains('preloading')) {
+    let finished = false;
+    const t0 = performance.now();
+    const finish = () => {
+      if (finished) return; finished = true;
+      pre.classList.add('out'); root.classList.remove('preloading');
+      try { sessionStorage.setItem('mb-pre', '1'); } catch (e) {}
+      setTimeout(() => pre.remove(), 900);
+      startReveal();
+    };
+    const arm = () => setTimeout(finish, Math.max(0, 3500 - (performance.now() - t0)));
+    if (document.readyState === 'complete') arm(); else window.addEventListener('load', arm);
+    setTimeout(finish, 7000);
+    pre.addEventListener('click', finish);
+  } else startReveal();
 
   /* ---------- hojas que suben desde abajo: WhatsApp y opiniones de Google ---------- */
   let lastFocus = null, openSheetEl = null;

@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Logo Mantillo del Bosque · vectorizado y animado</title>
+<style>
+body{margin:0;font-family:system-ui,sans-serif;background:#f4f1ea;color:#222}
+main{max-width:1100px;margin:0 auto;padding:32px 20px 60px;display:grid;gap:28px}
+h1{font-size:22px;margin:0}p{margin:4px 0 0;color:#555;font-size:14px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+@media(max-width:800px){.row{grid-template-columns:1fr}}
+.card{border-radius:14px;padding:20px;display:grid;gap:10px;justify-items:center}
+.card.w{background:#fff}.card.d{background:#1f4d2e}
+.card svg,.card img{width:100%;max-width:480px;height:auto;display:block}
+.card .cap{font-size:13px;color:#666}.card.d .cap{color:#bcd}
+button{font:inherit;padding:8px 16px;border-radius:999px;border:0;background:#2d7849;color:#fff;cursor:pointer}
+.small{display:flex;gap:30px;align-items:center;justify-content:center;flex-wrap:wrap}
+.small svg{width:auto}
+</style></head><body><main>
+<header><h1>Logo de Mantillo del Bosque</h1><p>Mismo diseño que el original, redibujado en vector (nítido en cualquier tamaño, fondo transparente) y con movimiento.</p></header>
+<div class="row">
+ <div class="card w"><img id="orig" src="original.webp" alt=""><span class="cap">Original (imagen 1080 px)</span></div>
+ <div class="card w"><div id="stat"></div><span class="cap">Vector estático</span></div>
+</div>
+<div class="card w"><div id="anim"></div><span class="cap">Vector animado (entra y los helechos se mecen)</span><button id="re">Repetir animación</button></div>
+<div class="card d"><div id="anim2"></div><span class="cap">Versión blanca para fondos oscuros</span></div>
+<div class="card w"><div class="small" id="sizes"></div><span class="cap">Tamaños chicos (cabecera / pie)</span></div>
+</main>
+<script>
+const load=async f=>(await fetch(f)).text();
+(async()=>{
+ const a=await load('logo-mantillo-animado.svg');
+ document.getElementById('stat').innerHTML=await load('logo-mantillo.svg');
+ const put=()=>{document.getElementById('anim').innerHTML=a};
+ put(); document.getElementById('re').onclick=put;
+ document.getElementById('anim2').innerHTML=(await load('logo-mantillo-blanco.svg'));
+ document.getElementById('sizes').innerHTML=[260,160,100].map(w=>`<img src="logo-mantillo.svg" width="${w}" alt="">`).join('');
+})();
+</script></body></html>

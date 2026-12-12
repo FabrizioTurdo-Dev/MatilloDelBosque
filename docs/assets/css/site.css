@@ -690,3 +690,30 @@ textarea.txt { min-height: 96px; resize: vertical; }
 @media (max-width: 600px) {
   .photos { grid-template-columns: 1fr; }
 }
+
+/* ---------- Logo real (helechos) ---------- */
+.mb{--mb-verde:#3daa4c;--mb-tinta:#2c2e2d;overflow:visible}
+.mb .v{fill:var(--mb-verde)}.mb .k{fill:var(--mb-tinta)}
+.mb g,.mb rect{transform-box:view-box}
+.mb .bar{transform-origin:539px 591px;animation:mb-bar .9s .05s cubic-bezier(.22,1,.36,1) both}
+.mb .fr{animation:mb-grow 1.25s calc(.3s + var(--i)*.11s) cubic-bezier(.2,.8,.2,1) both}
+.mb .sw{animation:mb-sway var(--t) calc(1.8s + var(--i)*.11s) ease-in-out infinite}
+.mb .l{animation:mb-rise .8s calc(1.35s + var(--n)*.05s) cubic-bezier(.22,1,.36,1) both}
+.mb .g{animation:mb-fade 1s calc(2.35s + var(--n)*.07s) ease-out both}
+@keyframes mb-bar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes mb-grow{0%{transform:scale(.04) rotate(var(--r));opacity:0}35%{opacity:1}70%{transform:scale(1.035) rotate(0)}100%{transform:scale(1)}}
+@keyframes mb-sway{0%,100%{transform:rotate(0)}25%{transform:rotate(var(--a))}75%{transform:rotate(calc(var(--a)*-1))}}
+@keyframes mb-rise{from{transform:translateY(16px);opacity:0}to{transform:none;opacity:1}}
+@keyframes mb-fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.mb *{animation:none!important}}
+.mb-mark{width:64px;height:auto;flex:none}
+.mb.calm .bar,.mb.calm .fr{animation:none}
+/* pantalla de carga (solo inicio, una vez por visita) */
+.preloader{display:none;position:fixed;inset:0;z-index:200;place-items:center;background:var(--paper,#f4f6f0);transition:opacity .7s ease,visibility .7s;cursor:pointer}
+html.preloading .preloader,.preloader.out{display:grid}
+.preloader.out{opacity:0;visibility:hidden;pointer-events:none}
+.preloader .mb{width:min(440px,74vw);height:auto}
+html.preloading{overflow:hidden}
+.no-js .preloader{display:none!important}
+.footer .footer-logo{flex:0 0 100%;display:flex;justify-content:center}
+.footer .footer-logo img{width:min(260px,70%);height:auto}
