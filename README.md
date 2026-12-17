@@ -27,7 +27,7 @@ Sitio estático (HTML, CSS y JavaScript sin dependencias) servido por **GitHub P
 
 - Teléfonos, coordenadas y horarios: objeto `SITE` al principio de `docs/assets/js/site.js`.
 - Tierras y sustratos: `docs/assets/js/tierras-data.js`.
-- Litros por bolsa de la calculadora: `BAG_L` en `docs/assets/js/calc.js` (hoy 50 L, a confirmar).
+- Litros por bolsa de la calculadora: `BAG_L` en `docs/assets/js/calc.js` (hoy 25 L, confirmado por el vivero).
 - Opiniones: `REVIEWS` en `docs/assets/js/home.js`.
 - Consejos de temporada: bloque `season` en `docs/assets/js/home.js`.
 

@@ -3,7 +3,7 @@
    ========================================================= */
 (function () {
   'use strict';
-  const BAG_L = 50; // litros por bolsa (aprox., a confirmar con el vivero)
+  const BAG_L = 25; // litros por bolsa (las del vivero son de 25 L)
   const NS = 'http://www.w3.org/2000/svg';
   const REDUCE = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const num = (v) => { const n = parseFloat(String(v).replace(',', '.')); return isFinite(n) ? n : 0; };
