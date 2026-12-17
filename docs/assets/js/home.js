@@ -202,7 +202,7 @@
       <blockquote>“${r.q}”</blockquote><figcaption><span>Google · ${r.f}</span>
       <a class="tag-link" href="${window.reviewsLink(r.f === 'Colectora' ? 'colectora' : 'benavidez')}" target="_blank" rel="noopener" aria-label="Ver la opinión de ${r.a} y todas las de ${r.f} en Google">Ver en Google
       <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a></figcaption></figure>`).join('');
-    const tags = $$('.tag', tagsBox).map((el, i) => ({ el, a: (Math.random() - 0.5) * 6, v: 0, ph: i * 1.3 }));
+    const tags = $$('.tag', tagsBox).map((el, i) => ({ el, a: 0, v: 0, ph: i * 1.3 }));
     // hilo
     const twine = $('[data-twine]');
     const drawTwine = () => {
@@ -229,20 +229,22 @@
     tagsBox.addEventListener('click', (e) => { if (justDragged && e.target.closest('a')) e.preventDefault(); }, true);
     tagsBox.addEventListener('scroll', () => {
       const d = tagsBox.scrollLeft - lastSL; lastSL = tagsBox.scrollLeft;
-      tags.forEach((tg) => { tg.v -= d * 0.035; });
+      tags.forEach((tg) => { tg.v -= Math.max(-40, Math.min(40, d)) * 0.035; });
     }, { passive: true });
     if (!REDUCE) {
       new F.Ticker(tagsWrap, (t, k) => {
         const I = F.Input;
         tags.forEach((tg) => {
-          const idle = Math.sin(t * 0.8 + tg.ph) * 1.4;
           if (I.active && Math.abs(I.vx) > 0.5) {
             const r = tg.el.getBoundingClientRect();
             if (I.x > r.left - 10 && I.x < r.right + 10 && I.y > r.top - 20 && I.y < r.bottom) tg.v += I.vx * 0.05 * k;
           }
-          tg.v += (idle - tg.a) * 0.03 * k;
-          tg.v *= Math.pow(0.94, k);
-          tg.a = Math.max(-16, Math.min(16, tg.a + tg.v * k));
+          // se mueven solo cuando las empujan (scroll o mouse); después vuelven a 0 y quedan quietas
+          if (tg.a === 0 && Math.abs(tg.v) < 0.02) { tg.v = 0; return; }
+          tg.v += (0 - tg.a) * 0.05 * k;
+          tg.v *= Math.pow(0.86, k);
+          tg.a = Math.max(-14, Math.min(14, tg.a + tg.v * k));
+          if (Math.abs(tg.a) < 0.04 && Math.abs(tg.v) < 0.04) { tg.a = 0; tg.v = 0; }
           tg.el.style.setProperty('--rot', tg.a.toFixed(2) + 'deg');
         });
       });
